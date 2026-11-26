@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@600&family=Noto+Sans+Tamil:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: slim header with brand and account links, one centred column below it holding either the welcome form or the personal home. Themes swap the tokens through data-site. */
+  --bg:#f3f6fa;
+  --surface:#ffffff;
+  --ink:#14202e;
+  --muted:#586a7e;
+  --line:#d9e1ea;
+  --accent:#0b6bcb;
+  --on-accent:#ffffff;
+  --font-display:'Bricolage Grotesque','DM Sans','Noto Sans Tamil','Noto Sans Devanagari',system-ui,sans-serif;
+  --font-body:'DM Sans','Noto Sans Tamil','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+:root[data-site="dark"]{
+  --bg:#0d131b;--surface:#151e2a;--ink:#e8eef5;--muted:#97a6b8;--line:#263446;--accent:#5aa9ff;--on-accent:#06101c;
+  color-scheme:dark;
+}
+:root[data-site="sunrise"]{
+  --bg:#fff0dd;--surface:#fffaf2;--ink:#3a1f0e;--muted:#7d5d44;--line:#efd2ab;--accent:#c2410c;--on-accent:#ffffff;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font-body);transition:background .25s,color .25s}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.shell{min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;max-width:880px;width:100%;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--font-display);letter-spacing:-.01em}
+.sun{width:22px;height:22px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
+.nav{display:flex;gap:4px;align-items:center}
+.link{background:none;border:0;color:var(--muted);padding:7px 10px;border-radius:6px;cursor:pointer;font-weight:500}
+.link:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:12px 20px 56px}
+h1{font:700 clamp(32px,6vw,46px)/1.08 var(--font-display);letter-spacing:-.02em;margin:18px 0 10px;text-wrap:balance;overflow-wrap:anywhere}
+.lead{margin:0 0 26px;color:var(--muted);max-width:50ch}
+.flash{margin:0 0 18px;padding:10px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.field{border:0;padding:0;margin:0 0 18px;min-width:0}
+.field label,.field legend{display:block;font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.field input[type=text],.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.err{margin:6px 0 0;color:#c2261f;font-size:14px;font-weight:500}
+:root[data-site="dark"] .err{color:#ff9b94}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.swatch{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.swatch:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.swatch input{position:absolute;opacity:0;pointer-events:none}
+.swatch .chip{height:34px;border-radius:6px;border:1px solid rgba(0,0,0,.12);display:flex;align-items:flex-end;padding:5px}
+.swatch .chip i{display:block;width:100%;height:6px;border-radius:3px}
+.swatch span{font-size:14px;font-weight:500}
+.check{display:flex;gap:10px;align-items:center;margin:4px 0 22px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:8px;padding:11px 20px;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+
+.date{margin:0 0 4px;color:var(--muted);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:26px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat .k{font-size:13px;color:var(--muted);font-weight:500}
+.stat .v{font-weight:600;overflow-wrap:anywhere}
+.stat .v.big{font:700 40px/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+footer{padding:18px 20px 28px;text-align:center;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="sun" aria-hidden="true"></span>Daybreak</div>
+    <nav class="nav" id="nav" aria-label="Account"></nav>
+  </header>
+  <main id="view"></main>
+  <footer>Daybreak, a start page that knows who you are.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var THEMES=['light','dark','sunrise'];
+var GREET={en:'Hello',ta:'வணக்கம்',hi:'नमस्ते',es:'Hola'};
+var LANG_NAME={en:'English',ta:'தமிழ் (Tamil)',hi:'हिन्दी (Hindi)',es:'Español'};
+var LOCALE={en:'en-GB',ta:'ta-IN',hi:'hi-IN',es:'es-ES'};
+var SWATCH={light:['#f3f6fa','#0b6bcb'],dark:['#0d131b','#5aa9ff'],sunrise:['#fff0dd','#c2410c']};
+var KEYS=['userName','theme','lang','visitCount','lastVisit'];
+var DAY=86400000;
+
+/* ---------- storage (falls back to memory if the browser blocks it) ---------- */
+var mem={local:{},session:{}};
+function area(kind){try{return kind==='local'?window.localStorage:window.sessionStorage;}catch(e){return null;}}
+function rawGet(kind,key){
+  var a=area(kind);
+  try{if(a)return a.getItem(key);}catch(e){}
+  return Object.prototype.hasOwnProperty.call(mem[kind],key)?mem[kind][key]:null;
+}
+function rawSet(kind,key,val){
+  var a=area(kind);
+  try{if(a){a.setItem(key,val);return;}}catch(e){}
+  mem[kind][key]=val;
+}
+function rawDel(kind,key){
+  var a=area(kind);
+  try{if(a)a.removeItem(key);}catch(e){}
+  delete mem[kind][key];
+}
+
+/* A stored item is {"value": "...", "expires": ISO date or null}.
+   Items with an expiry live in localStorage; the rest live in sessionStorage. */
+function parse(raw){
+  if(raw===null)return null;
+  try{
+    var o=JSON.parse(raw);
+    if(o&&typeof o==='object'&&'value' in o)return {value:String(o.value),expires:o.expires||null};
+  }catch(e){}
+  return {value:String(raw),expires:null};
+}
+function read(name){
+  var kinds=['session','local'];
+  for(var i=0;i<kinds.length;i++){
+    var item=parse(rawGet(kinds[i],name));
+    if(!item)continue;
+    if(item.expires&&Date.parse(item.expires)<=Date.now()){rawDel(kinds[i],name);continue;}
+    return item.value;
+  }
+  return null;
+}
+function isPersistent(name){return rawGet('local',name)!==null&&read(name)!==null;}
+function write(name,value,days){
+  var keep=days?'local':'session',drop=days?'session':'local';
+  var item={value:String(value),expires:days?new Date(Date.now()+days*DAY).toISOString():null};
+  rawSet(keep,name,JSON.stringify(item));
+  rawDel(drop,name);
+}
+function wipe(){KEYS.forEach(function(k){rawDel('local',k);rawDel('session',k);});}
+
+/* ---------- helpers ---------- */
+var $=function(s){return document.querySelector(s);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function has(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
+function okTheme(t){return THEMES.indexOf(t)!==-1;}
+function stamp(){
+  return new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function today(lang){
+  try{return new Date().toLocaleDateString(LOCALE[has(LOCALE,lang)?lang:'en'],{weekday:'long',day:'numeric',month:'long'});}
+  catch(e){return new Date().toDateString();}
+}
+function applyTheme(t){document.documentElement.setAttribute('data-site',okTheme(t)?t:'light');}
+
+/* ---------- state ---------- */
+var state={home:null,flash:'',error:'',draft:null};
+
+function recordVisit(){
+  var n=parseInt(read('visitCount')||'0',10);
+  var prev=(isFinite(n)&&n>=0)?n:0;
+  var last=read('lastVisit');
+  var count=prev+1;
+  write('visitCount',count,30);
+  write('lastVisit',stamp(),30);
+  state.home={count:count,prevVisit:last};
+}
+
+/* ---------- views ---------- */
+function renderNav(signedIn,editing){
+  $('#nav').innerHTML=signedIn?
+    (editing?'':'<button class="link" type="button" data-go="prefs">Preferences</button>')+
+    '<button class="link" type="button" data-go="forget">Forget me</button>':'';
+}
+
+function showSetup(editing){
+  var signedIn=read('userName')!==null;
+  var theme=state.draft?state.draft.theme:(okTheme(read('theme'))?read('theme'):'light');
+  var lang=state.draft?state.draft.lang:(has(GREET,read('lang'))?read('lang'):'en');
+  var name=state.draft?state.draft.name:(signedIn?read('userName'):'');
+  var remember=state.draft?state.draft.remember:(signedIn?isPersistent('userName'):true);
+  applyTheme(theme);
+  renderNav(signedIn,editing);
+
+  var swatches=THEMES.map(function(t){
+    return '<label class="swatch"><input type="radio" name="theme" value="'+t+'"'+(theme===t?' checked':'')+'>'+
+      '<span class="chip" style="background:'+SWATCH[t][0]+'"><i style="background:'+SWATCH[t][1]+'"></i></span>'+
+      '<span>'+t.charAt(0).toUpperCase()+t.slice(1)+'</span></label>';
+  }).join('');
+  var langs=Object.keys(GREET).map(function(l){
+    return '<option value="'+l+'"'+(lang===l?' selected':'')+'>'+esc(LANG_NAME[l])+'</option>';
+  }).join('');
+
+  $('#view').innerHTML=
+    '<h1>'+(editing?'Your preferences':'Welcome to Daybreak')+'</h1>'+
+    '<p class="lead">'+(editing?'Change how this page looks and greets you.':'Pick how this page greets you. It will be set up the same way next time you drop by.')+'</p>'+
+    (state.flash?'<p class="flash" role="status">'+esc(state.flash)+'</p>':'')+
+    '<form class="card" id="prefs" novalidate>'+
+      '<div class="field"><label for="f-name">What should we call you?</label>'+
+        '<input id="f-name" name="name" type="text" maxlength="40" autocomplete="off" value="'+esc(name)+'"'+(state.error?' aria-invalid="true" aria-describedby="name-err"':'')+'>'+
+        (state.error?'<p class="err" id="name-err">'+esc(state.error)+'</p>':'')+
+      '</div>'+
+      '<fieldset class="field"><legend>Theme</legend><div class="themes">'+swatches+'</div></fieldset>'+
+      '<div class="field"><label for="f-lang">Greeting language</label><select id="f-lang" name="lang">'+langs+'</select></div>'+
+      '<label class="check" for="f-remember"><input type="checkbox" id="f-remember" name="remember"'+(remember?' checked':'')+'>Remember me for 7 days</label>'+
+      '<div class="actions"><button class="btn" type="submit">'+(editing?'Save changes':'Continue')+'</button>'+
+        (editing?'<button class="btn ghost" type="button" data-go="home">Cancel</button>':'')+
+      '</div>'+
+    '</form>';
+  state.flash='';state.error='';state.draft=null;
+  $('#view').setAttribute('data-editing',editing?'1':'');
+}
+
+function showHome(){
+  var name=read('userName');
+  if(name===null){showSetup(false);return;}
+  var theme=read('theme'),lang=read('lang');
+  if(!okTheme(theme))theme='light';
+  if(!has(GREET,lang))lang='en';
+  applyTheme(theme);
+  renderNav(true,false);
+  var h=state.home||{count:1,prevVisit:null};
+  $('#view').innerHTML=
+    '<p class="date">'+esc(today(lang))+'</p>'+
+    '<h1>'+esc(GREET[lang])+', '+esc(name)+'.</h1>'+
+    '<p class="lead">Good to have you back at Daybreak.</p>'+
+    '<div class="stats">'+
+      '<div class="stat"><span class="k">Visit number</span><span class="v big">'+esc(h.count)+'</span></div>'+
+      '<div class="stat"><span class="k">Last visit</span><span class="v">'+esc(h.prevVisit||'This is your first visit')+'</span></div>'+
+    '</div>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('submit',function(ev){
+  if(ev.target.id!=='prefs')return;
+  ev.preventDefault();
+  var fd=new FormData(ev.target);
+  var name=String(fd.get('name')||'').trim().slice(0,40);
+  var theme=okTheme(fd.get('theme'))?fd.get('theme'):'light';
+  var lang=has(GREET,fd.get('lang'))?fd.get('lang'):'en';
+  var remember=fd.get('remember')!==null;
+  var editing=$('#view').getAttribute('data-editing')==='1';
+  if(!name){
+    state.error='Enter your name so we know what to call you.';
+    state.draft={name:'',theme:theme,lang:lang,remember:remember};
+    showSetup(editing);
+    return;
+  }
+  var wasSignedIn=read('userName')!==null;
+  var days=remember?7:null;
+  write('userName',name,days);
+  write('theme',theme,days);
+  write('lang',lang,days);
+  if(!wasSignedIn)recordVisit();
+  showHome();
+});
+
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.name==='theme'&&t.closest('#prefs'))applyTheme(t.value);
+});
+
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-go]');
+  if(!b)return;
+  var go=b.getAttribute('data-go');
+  if(go==='prefs')showSetup(true);
+  else if(go==='home')showHome();
+  else if(go==='forget'){
+    wipe();
+    state.home=null;
+    state.flash='Done. We have forgotten you.';
+    showSetup(false);
+  }
+});
+
+/* ---------- start ---------- */
+if(read('userName')!==null){recordVisit();showHome();}
+else showSetup(false);
+})();
+</script>
+</body>
+</html>

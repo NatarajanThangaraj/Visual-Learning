@@ -201,6 +201,15 @@ export const courses = [
         ],
       },
       {
+        id: 'web-and-servlet',
+        title: 'Web and Servlet',
+        summary: 'How a web app remembers who you are between requests — cookies, sessions and the servlets behind them.',
+        lessons: [
+          { id: 'cookies', title: 'Cookies', minutes: 20,
+            blurb: 'Daybreak, a start page that knows who you are: pick a name, theme and greeting language, choose whether to be remembered for 7 days, and watch your visit count and last visit come back next time — until you tell it to forget you.' },
+        ],
+      },
+      {
         id: 'new-updates',
         title: 'New Updates',
         summary: 'How the language itself has changed — features added across Java versions, and what each one fixed.',
