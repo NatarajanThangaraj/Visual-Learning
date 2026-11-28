@@ -207,6 +207,8 @@ export const courses = [
         lessons: [
           { id: 'cookies', title: 'Cookies', minutes: 20,
             blurb: 'Daybreak, a start page that knows who you are: pick a name, theme and greeting language, choose whether to be remembered for 7 days, and watch your visit count and last visit come back next time — until you tell it to forget you.' },
+          { id: 'servlet-request-flow', title: 'Servlet Request Flow', minutes: 25,
+            blurb: 'Follow a request through Tomcat in 3D across three real journeys — a payment gateway, Login with Google and an AI shopping order — and see exactly when forward() keeps the same request inside the server and when sendRedirect() sends the browser off with a 302.' },
         ],
       },
       {
