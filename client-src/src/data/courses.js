@@ -212,6 +212,15 @@ export const courses = [
         ],
       },
       {
+        id: 'web-apps',
+        title: 'Web Apps',
+        summary: 'Complete web applications that bring sign-in, profiles, sessions and cookies together into one working product.',
+        lessons: [
+          { id: 'pulsejob', title: 'PulseJobs', minutes: 30,
+            blurb: 'A job portal end to end: create an account, set up a three-step profile of education, target roles and skills, then get jobs ranked by match score, apply through a slide-over form and track or withdraw your applications — with your theme and filter defaults remembered in cookies.' },
+        ],
+      },
+      {
         id: 'new-updates',
         title: 'New Updates',
         summary: 'How the language itself has changed — features added across Java versions, and what each one fixed.',

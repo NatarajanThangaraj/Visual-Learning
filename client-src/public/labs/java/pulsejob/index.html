@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseJobs — Find Your Next Tech Role</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+    .drawer-transition {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ======================================================================= -->
+  <!-- TOP NAVIGATION BAR                                                      -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Mark -->
+      <button onclick="handleBrandClick()" class="flex items-center gap-2.5 focus:outline-none group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-white shadow-sm group-hover:shadow transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">
+          Pulse<span class="text-brand-600 dark:text-brand-500">Jobs</span>
+        </span>
+      </button>
+
+      <!-- Desktop Navigation Tabs (Visible when authenticated) -->
+      <nav id="desktop-nav" class="hidden items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+        <button onclick="navigateTo('jobs')" id="nav-jobs"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+          Recommended Jobs
+        </button>
+        <button onclick="navigateTo('applications')" id="nav-applications"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span>My Applications</span>
+          <span id="nav-app-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-brand-600 text-white leading-none">0</span>
+        </button>
+        <button onclick="navigateTo('onboarding', 1)" id="nav-profile"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+          My Profile
+        </button>
+      </nav>
+
+      <!-- Right Controls: Theme Toggle + User Menu -->
+      <div class="flex items-center gap-2.5">
+        <!-- Light/Dark Theme Toggle (Cookie-Backed) -->
+        <button onclick="toggleTheme()"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition"
+          aria-label="Toggle theme" title="Switch Light / Dark Mode">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Authenticated User Menu -->
+        <div id="header-user-menu" class="hidden items-center gap-2">
+          <button onclick="navigateTo('onboarding', 1)"
+            class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 hover:border-brand-400 transition">
+            <span id="header-avatar" class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">A</span>
+            <span id="header-name" class="text-xs font-semibold text-slate-800 dark:text-slate-200 max-w-[120px] truncate">User</span>
+          </button>
+          <button onclick="handleLogout()"
+            class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-800/60 transition">
+            Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar (Visible when authenticated on small screens) -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-slate-200/80 dark:border-slate-800 px-3 py-2 bg-white dark:bg-slate-900">
+      <div class="grid grid-cols-3 gap-1">
+        <button onclick="navigateTo('jobs')" id="mob-nav-jobs" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-center transition">Jobs</button>
+        <button onclick="navigateTo('applications')" id="mob-nav-applications" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-center transition">
+          Applied (<span id="mob-app-badge">0</span>)
+        </button>
+        <button onclick="navigateTo('onboarding', 1)" id="mob-nav-profile" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-center transition">Profile</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN CONTENT AREA                                                       -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 1: AUTHENTICATION (SIGN IN & CREATE ACCOUNT)                    -->
+    <!-- ===================================================================== -->
+    <section id="view-auth" class="max-w-md mx-auto pt-4 sm:pt-8 animate-fade-in">
+      <div class="text-center mb-7">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Your next career move starts here
+        </h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
+          Discover curated engineering, data, and design roles tailored to your skills and goals.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 sm:p-7">
+        <!-- Auth Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6">
+          <button id="auth-tab-signin" onclick="switchAuthTab('signin')"
+            class="py-2 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs">
+            Sign In
+          </button>
+          <button id="auth-tab-signup" onclick="switchAuthTab('signup')"
+            class="py-2 rounded-lg text-xs font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Inline Auth Error Banner -->
+        <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-xs text-rose-700 dark:text-rose-300 font-medium"></div>
+
+        <!-- Sign In Form -->
+        <form id="signin-form" onsubmit="handleSignIn(event)" class="space-y-4">
+          <div>
+            <label for="signin-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
+            <input id="signin-email" type="email" required placeholder="you@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+
+          <div>
+            <label for="signin-password" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+            <input id="signin-password" type="password" required placeholder="Enter your password"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+
+          <div class="flex items-center justify-between pt-0.5">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+              <input id="signin-remember" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+              <span>Remember me</span>
+            </label>
+          </div>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Create Account Form -->
+        <form id="signup-form" onsubmit="handleSignUp(event)" class="hidden space-y-4">
+          <div>
+            <label for="signup-username" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username / Full Name</label>
+            <input id="signup-username" type="text" required placeholder="e.g. Priya Nair"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+
+          <div>
+            <label for="signup-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
+            <input id="signup-email" type="email" required placeholder="priya@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="signup-password" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+              <input id="signup-password" type="password" required minlength="4" placeholder="Min. 4 characters"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+            </div>
+            <div>
+              <label for="signup-confirm" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Confirm Password</label>
+              <input id="signup-confirm" type="password" required minlength="4" placeholder="Repeat password"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+            Create Account
+          </button>
+        </form>
+
+        <!-- Quick Test Account -->
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-slate-200 dark:border-slate-800"></div>
+          </div>
+          <div class="relative flex justify-center text-xs">
+            <span class="px-2.5 bg-white dark:bg-slate-900 text-slate-400">or explore instantly</span>
+          </div>
+        </div>
+
+        <button onclick="loginQuickTestAccount()"
+          class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>Try Quick Test Account (Arjun Kumar)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 2: 3-STEP USER PROFILE SETUP (ONBOARDING & PROFILE EDITOR)      -->
+    <!-- ===================================================================== -->
+    <section id="view-onboarding" class="hidden max-w-2xl mx-auto animate-fade-in">
+      <div class="mb-6">
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Complete Your Profile</h1>
+          <span id="wizard-step-label" class="text-xs font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 px-3 py-1 rounded-full">
+            Step 1 of 3
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Tell us about your background so we can surface the highest-matching opportunities for you.
+        </p>
+
+        <!-- Visual 3-Step Progress Bar -->
+        <div class="mt-6">
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" onclick="goToWizardStep(1)" id="step-pill-1"
+              class="p-3 rounded-xl border text-left transition">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Step 1</div>
+              <div class="text-xs font-bold mt-0.5 truncate">Education</div>
+            </button>
+            <button type="button" onclick="goToWizardStep(2)" id="step-pill-2"
+              class="p-3 rounded-xl border text-left transition">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Step 2</div>
+              <div class="text-xs font-bold mt-0.5 truncate">Job Titles</div>
+            </button>
+            <button type="button" onclick="goToWizardStep(3)" id="step-pill-3"
+              class="p-3 rounded-xl border text-left transition">
+              <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">Step 3</div>
+              <div class="text-xs font-bold mt-0.5 truncate">Skills</div>
+            </button>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-3 overflow-hidden">
+            <div id="wizard-progress-fill" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 33.33%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+
+        <!-- PAGE 1: Profile & Education Details -->
+        <div id="wizard-page-1" class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Profile & Education Details</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">We use your academic background to match degree requirements.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="prof-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Name / Username</label>
+              <input id="prof-name" type="text" required placeholder="e.g. Arjun Kumar"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            </div>
+
+            <div>
+              <label for="prof-degree" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Highest Degree</label>
+              <select id="prof-degree"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                <option value="B.E / B.Tech">B.E / B.Tech</option>
+                <option value="B.Sc">B.Sc</option>
+                <option value="BCA">BCA</option>
+                <option value="M.E / M.Tech">M.E / M.Tech</option>
+                <option value="MCA">MCA</option>
+                <option value="M.Sc">M.Sc</option>
+                <option value="Diploma">Diploma</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="prof-field" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Field of Study</label>
+              <select id="prof-field"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics & Communication">Electronics & Communication</option>
+                <option value="Data Science">Data Science</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Business/Other">Business/Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="prof-college" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">College / University Name</label>
+              <input id="prof-college" type="text" required placeholder="e.g. Anna University, Chennai"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            </div>
+
+            <div>
+              <label for="prof-year" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Graduation Year</label>
+              <select id="prof-year"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                <option value="2028">2028</option>
+                <option value="2027">2027</option>
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022 or earlier">2022 or earlier</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+            <button type="button" onclick="validateAndNextStep1()"
+              class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition flex items-center gap-1.5">
+              <span>Next: Preferred Job Titles</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- PAGE 2: Preferred Job Titles -->
+        <div id="wizard-page-2" class="hidden space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Preferred Job Titles</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Select <strong>1 to 3</strong> target roles you are actively interested in.</p>
+            </div>
+            <span id="titles-counter-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 shrink-0">
+              0 / 3 selected
+            </span>
+          </div>
+
+          <div id="job-titles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Dynamically rendered -->
+          </div>
+
+          <div class="pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <button type="button" onclick="goToWizardStep(1)"
+              class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+              ← Back
+            </button>
+            <button type="button" onclick="validateAndNextStep2()"
+              class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition flex items-center gap-1.5">
+              <span>Next: Select Skills</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- PAGE 3: Skills -->
+        <div id="wizard-page-3" class="hidden space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Your Skills & Technologies</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Select your strengths or add custom skills to boost match accuracy.</p>
+            </div>
+            <span id="skills-counter-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0">
+              0 selected
+            </span>
+          </div>
+
+          <!-- Grouped Skill Categories -->
+          <div id="skills-categories-container" class="space-y-4">
+            <!-- Dynamically rendered -->
+          </div>
+
+          <!-- Custom Skill Input -->
+          <div class="pt-2">
+            <label for="custom-skill-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Add Custom Skill</label>
+            <div class="flex gap-2">
+              <input id="custom-skill-input" type="text" placeholder="e.g. Kubernetes, GraphQL, Next.js..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomSkill();}"
+                class="flex-1 px-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500" />
+              <button type="button" onclick="addCustomSkill()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white transition">
+                + Add Skill
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <button type="button" onclick="goToWizardStep(2)"
+              class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+              ← Back
+            </button>
+            <button type="button" onclick="finishOnboarding()"
+              class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1.5">
+              <span>Finish & View Matches</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 3: PERSONALIZED JOB RECOMMENDATIONS DASHBOARD                   -->
+    <!-- ===================================================================== -->
+    <section id="view-jobs" class="hidden space-y-6 animate-fade-in">
+      <!-- Greeting & Compact Profile Summary Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <h1 id="dashboard-greeting" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Recommended for you
+            </h1>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <span id="summary-degree" class="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300"></span>
+              <span class="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
+              <div id="summary-titles" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+            <div id="summary-skills" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
+          </div>
+
+          <div class="shrink-0">
+            <button onclick="navigateTo('onboarding', 1)"
+              class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              Edit Preferences
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Filter & Search Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-xs space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <!-- Keyword Search -->
+          <div class="md:col-span-4 relative">
+            <input id="filter-search" type="text" oninput="onFilterChange()"
+              placeholder="Search role, company, or skill..."
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Work Mode -->
+          <div class="md:col-span-3">
+            <select id="filter-workmode" onchange="onFilterChange()"
+              class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500">
+              <option value="All">Work Mode: All</option>
+              <option value="Remote">Work Mode: Remote</option>
+              <option value="Hybrid">Work Mode: Hybrid</option>
+              <option value="Onsite">Work Mode: Onsite</option>
+            </select>
+          </div>
+
+          <!-- Match Threshold -->
+          <div class="md:col-span-2">
+            <select id="filter-threshold" onchange="onFilterChange()"
+              class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500">
+              <option value="0">Match: All Jobs</option>
+              <option value="50">Match: 50%+ Match</option>
+              <option value="75">Match: 75%+ Match</option>
+            </select>
+          </div>
+
+          <!-- Sort By -->
+          <div class="md:col-span-3">
+            <select id="filter-sort" onchange="onFilterChange()"
+              class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500">
+              <option value="match">Sort: Best Match</option>
+              <option value="salary">Sort: Highest Salary</option>
+              <option value="recent">Sort: Most Recent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Showing <strong id="jobs-count-text" class="text-slate-900 dark:text-white">0</strong> matching opportunities
+          </p>
+          <div class="flex items-center gap-2">
+            <button onclick="resetFilters()" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1">
+              Reset
+            </button>
+            <button onclick="saveFilterDefaultsToCookie()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-slate-700 dark:text-slate-200 transition">
+              <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Save Filter Defaults</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Cards Grid -->
+      <div id="jobs-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Dynamically rendered -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 4: MY APPLICATIONS TRACKER                                      -->
+    <!-- ===================================================================== -->
+    <section id="view-applications" class="hidden max-w-4xl mx-auto space-y-6 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">My Applications</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Track the status of every role you have applied for.</p>
+        </div>
+        <button onclick="navigateTo('jobs')"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition self-start sm:self-auto">
+          Browse Recommended Jobs
+        </button>
+      </div>
+
+      <div id="applications-list" class="space-y-3">
+        <!-- Dynamically rendered -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- SLIDE-OVER DRAWER: JOB DETAILS & APPLICATION FORM                       -->
+  <!-- ======================================================================= -->
+  <div id="drawer-backdrop" onclick="closeJobDrawer()" class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside id="job-drawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl translate-x-full drawer-transition flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span id="drawer-match-badge" class="px-2.5 py-1 rounded-full text-xs font-bold"></span>
+        <span id="drawer-posted-text" class="text-xs text-slate-400"></span>
+      </div>
+      <button onclick="closeJobDrawer()"
+        class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        aria-label="Close panel">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-6 space-y-6">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- CUSTOM CONFIRMATION MODAL (WITHDRAW APPLICATION)                        -->
+  <!-- ======================================================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="space-y-1.5">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Withdraw Application?</h3>
+        <p id="confirm-modal-text" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Are you sure you want to withdraw this application? You can always apply again later.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Keep Application
+        </button>
+        <button id="confirm-withdraw-btn"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          Withdraw
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                                  -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. STATIC REFERENCE DATA
+    // =========================================================================
+    const JOB_TITLES_CATALOG = [
+      { id: 'Java Backend Developer', desc: 'Java, Servlets, Spring Boot & scalable APIs', icon: '☕' },
+      { id: 'Full Stack Developer', desc: 'End-to-end web apps across frontend & backend', icon: '⚡' },
+      { id: 'Frontend Engineer', desc: 'Modern UI, React, TypeScript & responsive CSS', icon: '🎨' },
+      { id: 'Software Engineer (Fresher)', desc: 'Entry-level core software development roles', icon: '🚀' },
+      { id: 'Data Analyst', desc: 'SQL, Python, dashboards & business insights', icon: '📊' },
+      { id: 'Cloud & DevOps Engineer', desc: 'AWS, Docker, Linux & CI/CD automation', icon: '☁️' },
+      { id: 'QA Automation Engineer', desc: 'Selenium, API testing & quality engineering', icon: '🧪' },
+      { id: 'UI/UX Designer', desc: 'Figma, design systems & user experience', icon: '✨' }
+    ];
+
+    const SKILL_CATEGORIES = [
+      {
+        name: 'Programming Languages',
+        skills: ['Java', 'Python', 'JavaScript', 'TypeScript', 'C++']
+      },
+      {
+        name: 'Web & Frameworks',
+        skills: ['Servlets & JSP', 'Spring Boot', 'React', 'Node.js', 'HTML & CSS', 'REST APIs']
+      },
+      {
+        name: 'Database & Cloud',
+        skills: ['MySQL', 'PostgreSQL', 'MongoDB', 'Git', 'Docker', 'AWS', 'Linux']
+      },
+      {
+        name: 'Design & Analytics',
+        skills: ['Figma', 'SQL', 'Power BI', 'Selenium']
+      }
+    ];
+
+    // 16 Curated Realistic Tech Jobs
+    const JOBS_DATA = [
+      {
+        id: 'PJ-101',
+        title: 'Java Backend Developer',
+        targetRole: 'Java Backend Developer',
+        company: 'FinStack Systems',
+        initials: 'FS',
+        accent: 'bg-indigo-600',
+        location: 'Chennai',
+        workMode: 'Hybrid',
+        experience: '0–2 yrs',
+        salaryMin: 6.5,
+        salaryMax: 10.0,
+        salaryLabel: '₹6.5 – 10 LPA',
+        postedDaysAgo: 1,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'M.E / M.Tech'],
+        requiredFields: ['Computer Science', 'Information Technology'],
+        requiredSkills: ['Java', 'Servlets & JSP', 'Spring Boot', 'MySQL', 'REST APIs'],
+        description: 'Join FinStack’s core banking engineering team to build reliable, low-latency backend services and transactional APIs.',
+        responsibilities: [
+          'Design and maintain RESTful microservices and web modules in Java.',
+          'Optimize MySQL queries and ensure data consistency across high-volume flows.',
+          'Collaborate with frontend engineers on API contracts and authentication.'
+        ]
+      },
+      {
+        id: 'PJ-102',
+        title: 'Full Stack Web Developer',
+        targetRole: 'Full Stack Developer',
+        company: 'CloudPulse Labs',
+        initials: 'CP',
+        accent: 'bg-violet-600',
+        location: 'Bengaluru',
+        workMode: 'Remote',
+        experience: '1–3 yrs',
+        salaryMin: 8.5,
+        salaryMax: 13.5,
+        salaryLabel: '₹8.5 – 13.5 LPA',
+        postedDaysAgo: 2,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'BCA', 'B.Sc'],
+        requiredFields: ['Computer Science', 'Information Technology'],
+        requiredSkills: ['React', 'Node.js', 'JavaScript', 'PostgreSQL', 'REST APIs', 'Git'],
+        description: 'Build customer-facing SaaS workflows from database schema to polished React interfaces in a fast-moving product team.',
+        responsibilities: [
+          'Develop reusable React components and responsive layouts.',
+          'Build scalable Node.js APIs backed by PostgreSQL.',
+          'Participate in code reviews and performance optimization.'
+        ]
+      },
+      {
+        id: 'PJ-103',
+        title: 'Frontend Engineer (React & TypeScript)',
+        targetRole: 'Frontend Engineer',
+        company: 'PixelForge Studio',
+        initials: 'PF',
+        accent: 'bg-sky-600',
+        location: 'Bengaluru',
+        workMode: 'Hybrid',
+        experience: '0–2 yrs',
+        salaryMin: 7.0,
+        salaryMax: 11.5,
+        salaryLabel: '₹7 – 11.5 LPA',
+        postedDaysAgo: 1,
+        requiredDegrees: ['B.E / B.Tech', 'BCA', 'B.Sc', 'MCA', 'Diploma'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Electronics & Communication'],
+        requiredSkills: ['React', 'TypeScript', 'JavaScript', 'HTML & CSS', 'Git'],
+        description: 'Craft fast, accessible web interfaces and interactive dashboards for enterprise design teams.',
+        responsibilities: [
+          'Translate Figma specifications into pixel-accurate React & TypeScript components.',
+          'Ensure cross-browser compatibility and mobile responsiveness.',
+          'Integrate REST APIs and manage clean client-side state.'
+        ]
+      },
+      {
+        id: 'PJ-104',
+        title: 'Software Engineer (Fresher)',
+        targetRole: 'Software Engineer (Fresher)',
+        company: 'Zentech Innovations',
+        initials: 'ZI',
+        accent: 'bg-emerald-600',
+        location: 'Chennai',
+        workMode: 'Onsite',
+        experience: 'Fresher',
+        salaryMin: 5.0,
+        salaryMax: 7.5,
+        salaryLabel: '₹5 – 7.5 LPA',
+        postedDaysAgo: 3,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'BCA', 'B.Sc', 'M.Sc'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Electronics & Communication'],
+        requiredSkills: ['Java', 'HTML & CSS', 'JavaScript', 'MySQL', 'Git'],
+        description: 'Kickstart your engineering career with structured mentorship, building production web applications from day one.',
+        responsibilities: [
+          'Implement features across web modules under senior engineer guidance.',
+          'Write clean, maintainable code and unit tests.',
+          'Debug issues and participate in agile sprint ceremonies.'
+        ]
+      },
+      {
+        id: 'PJ-105',
+        title: 'Data Analyst — Growth & Product',
+        targetRole: 'Data Analyst',
+        company: 'MetricWave Analytics',
+        initials: 'MW',
+        accent: 'bg-amber-600',
+        location: 'Hyderabad',
+        workMode: 'Hybrid',
+        experience: '0–2 yrs',
+        salaryMin: 6.0,
+        salaryMax: 9.5,
+        salaryLabel: '₹6 – 9.5 LPA',
+        postedDaysAgo: 2,
+        requiredDegrees: ['B.E / B.Tech', 'B.Sc', 'M.Sc', 'MCA', 'BCA'],
+        requiredFields: ['Data Science', 'Computer Science', 'Information Technology', 'Business/Other'],
+        requiredSkills: ['SQL', 'Python', 'Power BI', 'PostgreSQL'],
+        description: 'Turn raw product telemetry into actionable executive dashboards and retention insights.',
+        responsibilities: [
+          'Write complex SQL queries to analyze user funnels and cohort behavior.',
+          'Build automated Power BI dashboards for leadership.',
+          'Use Python to clean datasets and run exploratory statistical analysis.'
+        ]
+      },
+      {
+        id: 'PJ-106',
+        title: 'Cloud & DevOps Engineer',
+        targetRole: 'Cloud & DevOps Engineer',
+        company: 'StratosCloud Infra',
+        initials: 'SC',
+        accent: 'bg-cyan-600',
+        location: 'Pune',
+        workMode: 'Remote',
+        experience: '1–3 yrs',
+        salaryMin: 9.0,
+        salaryMax: 15.0,
+        salaryLabel: '₹9 – 15 LPA',
+        postedDaysAgo: 4,
+        requiredDegrees: ['B.E / B.Tech', 'M.E / M.Tech', 'MCA'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Electronics & Communication'],
+        requiredSkills: ['AWS', 'Docker', 'Linux', 'Git', 'Python'],
+        description: 'Automate cloud infrastructure, container pipelines, and observability across multi-region AWS clusters.',
+        responsibilities: [
+          'Containerize backend services with Docker and manage AWS deployments.',
+          'Maintain Linux server security, monitoring, and automated backups.',
+          'Streamline CI/CD release workflows for engineering squads.'
+        ]
+      },
+      {
+        id: 'PJ-107',
+        title: 'QA Automation Engineer',
+        targetRole: 'QA Automation Engineer',
+        company: 'VeriTrust Digital',
+        initials: 'VT',
+        accent: 'bg-teal-600',
+        location: 'Hyderabad',
+        workMode: 'Hybrid',
+        experience: '0–2 yrs',
+        salaryMin: 5.5,
+        salaryMax: 8.5,
+        salaryLabel: '₹5.5 – 8.5 LPA',
+        postedDaysAgo: 5,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'BCA', 'B.Sc'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Electronics & Communication'],
+        requiredSkills: ['Selenium', 'Java', 'REST APIs', 'Git', 'SQL'],
+        description: 'Own end-to-end automated regression suites and API validation for high-reliability fintech apps.',
+        responsibilities: [
+          'Develop and maintain Selenium WebDriver test suites in Java.',
+          'Validate REST API payloads and database states after deployments.',
+          'Report clear defect reproductions and collaborate with developers.'
+        ]
+      },
+      {
+        id: 'PJ-108',
+        title: 'UI/UX Product Designer',
+        targetRole: 'UI/UX Designer',
+        company: 'Kanso Design Co.',
+        initials: 'KD',
+        accent: 'bg-rose-600',
+        location: 'Remote',
+        workMode: 'Remote',
+        experience: '0–3 yrs',
+        salaryMin: 6.5,
+        salaryMax: 11.0,
+        salaryLabel: '₹6.5 – 11 LPA',
+        postedDaysAgo: 1,
+        requiredDegrees: ['B.E / B.Tech', 'B.Sc', 'BCA', 'Diploma', 'M.Sc'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Business/Other'],
+        requiredSkills: ['Figma', 'HTML & CSS', 'JavaScript'],
+        description: 'Shape intuitive web and mobile product experiences with a strong focus on clarity, typography, and design systems.',
+        responsibilities: [
+          'Create wireframes, interactive Figma prototypes, and component libraries.',
+          'Conduct usability reviews and iterate based on user feedback.',
+          'Partner closely with frontend engineers during handoff.'
+        ]
+      },
+      {
+        id: 'PJ-109',
+        title: 'Associate Java & Spring Boot Developer',
+        targetRole: 'Java Backend Developer',
+        company: 'PayGrid Technologies',
+        initials: 'PG',
+        accent: 'bg-blue-600',
+        location: 'Bengaluru',
+        workMode: 'Hybrid',
+        experience: '0–2 yrs',
+        salaryMin: 7.5,
+        salaryMax: 12.0,
+        salaryLabel: '₹7.5 – 12 LPA',
+        postedDaysAgo: 2,
+        requiredDegrees: ['B.E / B.Tech', 'M.E / M.Tech', 'MCA'],
+        requiredFields: ['Computer Science', 'Information Technology'],
+        requiredSkills: ['Java', 'Spring Boot', 'PostgreSQL', 'REST APIs', 'Docker', 'Git'],
+        description: 'Build high-availability payment orchestration APIs serving millions of daily merchant transactions.',
+        responsibilities: [
+          'Develop Spring Boot microservices with clean domain modeling.',
+          'Implement idempotent APIs and robust error handling.',
+          'Package services using Docker and monitor production metrics.'
+        ]
+      },
+      {
+        id: 'PJ-110',
+        title: 'Enterprise Java Portal Engineer',
+        targetRole: 'Java Backend Developer',
+        company: 'CivicBridge Solutions',
+        initials: 'CB',
+        accent: 'bg-slate-700',
+        location: 'Chennai',
+        workMode: 'Onsite',
+        experience: '0–2 yrs',
+        salaryMin: 5.0,
+        salaryMax: 8.0,
+        salaryLabel: '₹5 – 8 LPA',
+        postedDaysAgo: 6,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'BCA', 'B.Sc'],
+        requiredFields: ['Computer Science', 'Information Technology'],
+        requiredSkills: ['Java', 'Servlets & JSP', 'MySQL', 'HTML & CSS', 'JavaScript'],
+        description: 'Develop and modernize large-scale enterprise portals with secure session workflows and relational reporting.',
+        responsibilities: [
+          'Build server-rendered web workflows using Java Servlets and JSP.',
+          'Design MySQL tables and parameterized database queries.',
+          'Enhance UI responsiveness using clean HTML, CSS, and JavaScript.'
+        ]
+      },
+      {
+        id: 'PJ-111',
+        title: 'MERN Full Stack Engineer',
+        targetRole: 'Full Stack Developer',
+        company: 'Launchpad Commerce',
+        initials: 'LC',
+        accent: 'bg-fuchsia-600',
+        location: 'Pune',
+        workMode: 'Remote',
+        experience: '1–3 yrs',
+        salaryMin: 8.0,
+        salaryMax: 13.0,
+        salaryLabel: '₹8 – 13 LPA',
+        postedDaysAgo: 3,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'BCA', 'B.Sc'],
+        requiredFields: ['Computer Science', 'Information Technology'],
+        requiredSkills: ['React', 'Node.js', 'MongoDB', 'JavaScript', 'TypeScript', 'REST APIs'],
+        description: 'Power headless e-commerce storefronts and merchant analytics dashboards for fast-growing D2C brands.',
+        responsibilities: [
+          'Build full-stack features across React, TypeScript, and Node.js.',
+          'Model flexible product catalogs in MongoDB.',
+          'Optimize page load performance and checkout conversion flows.'
+        ]
+      },
+      {
+        id: 'PJ-112',
+        title: 'Graduate Software Engineer Trainee',
+        targetRole: 'Software Engineer (Fresher)',
+        company: 'NexusCore Software',
+        initials: 'NC',
+        accent: 'bg-indigo-500',
+        location: 'Hyderabad',
+        workMode: 'Onsite',
+        experience: 'Fresher',
+        salaryMin: 4.5,
+        salaryMax: 6.5,
+        salaryLabel: '₹4.5 – 6.5 LPA',
+        postedDaysAgo: 4,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'BCA', 'B.Sc', 'Diploma'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Electronics & Communication', 'Mechanical'],
+        requiredSkills: ['C++', 'Java', 'Python', 'SQL', 'Git'],
+        description: 'A rotational graduate program designed to turn strong problem solvers into versatile product engineers.',
+        responsibilities: [
+          'Rotate across backend, web, and data engineering pods.',
+          'Solve algorithmic and real-world product engineering tasks.',
+          'Ship production code with dedicated peer reviews.'
+        ]
+      },
+      {
+        id: 'PJ-113',
+        title: 'Junior Frontend & UI Developer',
+        targetRole: 'Frontend Engineer',
+        company: 'BrightPath EdTech',
+        initials: 'BP',
+        accent: 'bg-orange-500',
+        location: 'Chennai',
+        workMode: 'Hybrid',
+        experience: '0–1 yr',
+        salaryMin: 5.5,
+        salaryMax: 8.5,
+        salaryLabel: '₹5.5 – 8.5 LPA',
+        postedDaysAgo: 2,
+        requiredDegrees: ['B.E / B.Tech', 'BCA', 'B.Sc', 'MCA', 'Diploma'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Business/Other'],
+        requiredSkills: ['HTML & CSS', 'JavaScript', 'React', 'Figma', 'Git'],
+        description: 'Build engaging, mobile-friendly learning experiences used by hundreds of thousands of learners across India.',
+        responsibilities: [
+          'Implement interactive web interfaces in React and modern CSS.',
+          'Collaborate with designers in Figma to refine micro-interactions.',
+          'Maintain high accessibility and performance standards.'
+        ]
+      },
+      {
+        id: 'PJ-114',
+        title: 'Junior Data & BI Analyst',
+        targetRole: 'Data Analyst',
+        company: 'FinSight Advisory',
+        initials: 'FA',
+        accent: 'bg-emerald-700',
+        location: 'Pune',
+        workMode: 'Hybrid',
+        experience: '0–2 yrs',
+        salaryMin: 5.5,
+        salaryMax: 9.0,
+        salaryLabel: '₹5.5 – 9 LPA',
+        postedDaysAgo: 5,
+        requiredDegrees: ['B.E / B.Tech', 'B.Sc', 'M.Sc', 'MCA'],
+        requiredFields: ['Data Science', 'Computer Science', 'Business/Other'],
+        requiredSkills: ['SQL', 'MySQL', 'Power BI', 'Python'],
+        description: 'Support financial operations with clean reporting pipelines, KPI tracking, and anomaly detection.',
+        responsibilities: [
+          'Extract and transform relational data from MySQL warehouses.',
+          'Design clear executive dashboards in Power BI.',
+          'Automate recurring weekly reports using Python scripts.'
+        ]
+      },
+      {
+        id: 'PJ-115',
+        title: 'Site Reliability & Cloud Associate',
+        targetRole: 'Cloud & DevOps Engineer',
+        company: 'OrbitScale Systems',
+        initials: 'OS',
+        accent: 'bg-sky-700',
+        location: 'Bengaluru',
+        workMode: 'Remote',
+        experience: '0–2 yrs',
+        salaryMin: 7.5,
+        salaryMax: 11.5,
+        salaryLabel: '₹7.5 – 11.5 LPA',
+        postedDaysAgo: 3,
+        requiredDegrees: ['B.E / B.Tech', 'M.E / M.Tech', 'MCA'],
+        requiredFields: ['Computer Science', 'Information Technology', 'Electronics & Communication'],
+        requiredSkills: ['Linux', 'Docker', 'AWS', 'Git', 'REST APIs'],
+        description: 'Keep mission-critical SaaS platforms fast, resilient, and observable around the clock.',
+        responsibilities: [
+          'Monitor service health, latency, and error budgets on AWS.',
+          'Troubleshoot Linux and Docker container runtime issues.',
+          'Build automated runbooks and alerting improvements.'
+        ]
+      },
+      {
+        id: 'PJ-116',
+        title: 'Full Stack Java + React Engineer',
+        targetRole: 'Full Stack Developer',
+        company: 'Veloce Mobility',
+        initials: 'VM',
+        accent: 'bg-violet-700',
+        location: 'Chennai',
+        workMode: 'Hybrid',
+        experience: '1–3 yrs',
+        salaryMin: 9.0,
+        salaryMax: 14.5,
+        salaryLabel: '₹9 – 14.5 LPA',
+        postedDaysAgo: 1,
+        requiredDegrees: ['B.E / B.Tech', 'MCA', 'M.E / M.Tech'],
+        requiredFields: ['Computer Science', 'Information Technology'],
+        requiredSkills: ['Java', 'Spring Boot', 'React', 'TypeScript', 'MySQL', 'REST APIs'],
+        description: 'Build real-time fleet telemetry portals and dispatch APIs for next-generation EV mobility networks.',
+        responsibilities: [
+          'Architect Spring Boot REST APIs backed by MySQL.',
+          'Build responsive live-tracking dashboards in React & TypeScript.',
+          'Own features end-to-end from design review to production release.'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. COOKIE & STORAGE HELPERS
+    // =========================================================================
+    function setCookie(name, value, days = 30) {
+      const expires = new Date(Date.now() + days * 864e5).toUTCString();
+      try {
+        document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+      } catch (e) {}
+      try {
+        localStorage.setItem('pj_cookie_' + name, value);
+      } catch (e) {}
+    }
+
+    function getCookie(name, fallback = '') {
+      try {
+        const parts = document.cookie ? document.cookie.split('; ') : [];
+        for (const p of parts) {
+          const [k, ...v] = p.split('=');
+          if (k === name) return decodeURIComponent(v.join('='));
+        }
+      } catch (e) {}
+      try {
+        const ls = localStorage.getItem('pj_cookie_' + name);
+        if (ls !== null) return ls;
+      } catch (e) {}
+      return fallback;
+    }
+
+    function deleteCookie(name) {
+      try {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+      } catch (e) {}
+      try {
+        localStorage.removeItem('pj_cookie_' + name);
+      } catch (e) {}
+    }
+
+    const USERS_STORAGE_KEY = 'pulsejobs_users_v1';
+    const SESSION_STORAGE_KEY = 'pulsejobs_active_session_v1';
+
+    function loadUsersMap() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsersMap(map) {
+      try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getActiveSessionEmail() {
+      try {
+        return sessionStorage.getItem(SESSION_STORAGE_KEY) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setActiveSessionEmail(email) {
+      try {
+        if (email) {
+          sessionStorage.setItem(SESSION_STORAGE_KEY, email);
+        } else {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function getCurrentUser() {
+      const email = getActiveSessionEmail();
+      if (!email) return null;
+      const users = loadUsersMap();
+      return users[email] || null;
+    }
+
+    function updateCurrentUser(mutatorFn) {
+      const email = getActiveSessionEmail();
+      if (!email) return null;
+      const users = loadUsersMap();
+      if (!users[email]) return null;
+      mutatorFn(users[email]);
+      saveUsersMap(users);
+      return users[email];
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      theme: getCookie('pj_theme', 'light'),
+      currentView: 'auth', // 'auth' | 'onboarding' | 'jobs' | 'applications'
+      wizardStep: 1,
+      filters: {
+        search: '',
+        workMode: getCookie('pj_filter_workmode', 'All'),
+        threshold: Number(getCookie('pj_filter_threshold', '0')) || 0,
+        sort: getCookie('pj_filter_sort', 'match')
+      },
+      activeDrawerJobId: null,
+      pendingWithdrawJobId: null
+    };
+
+    // =========================================================================
+    // 4. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+
+      // Hydrate remembered email from cookie
+      const rememberedEmail = getCookie('pj_remember_email', '');
+      if (rememberedEmail) {
+        document.getElementById('signin-email').value = rememberedEmail;
+      }
+
+      // Hydrate saved filter defaults from cookies
+      document.getElementById('filter-workmode').value = state.filters.workMode;
+      document.getElementById('filter-threshold').value = String(state.filters.threshold);
+      document.getElementById('filter-sort').value = state.filters.sort;
+
+      // Check active session
+      const user = getCurrentUser();
+      if (user) {
+        if (!user.profileCompleted) {
+          navigateTo('onboarding', 1);
+        } else {
+          navigateTo('jobs');
+        }
+      } else {
+        navigateTo('auth');
+      }
+    });
+
+    // =========================================================================
+    // 5. THEME & TOAST UTILITIES
+    // =========================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        html.classList.remove('light');
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      setCookie('pj_theme', state.theme, 365);
+      applyTheme();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const accent = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700'
+          : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-2.5 animate-fade-in ${accent}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-200' : 'bg-emerald-400'} shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 6. ROUTING & NAVIGATION
+    // =========================================================================
+    function handleBrandClick() {
+      const user = getCurrentUser();
+      if (!user) {
+        navigateTo('auth');
+      } else if (!user.profileCompleted) {
+        navigateTo('onboarding', state.wizardStep);
+      } else {
+        navigateTo('jobs');
+      }
+    }
+
+    function navigateTo(view, step = 1) {
+      const user = getCurrentUser();
+
+      // Route Protection
+      if (view !== 'auth' && !user) {
+        view = 'auth';
+      }
+
+      state.currentView = view;
+      if (view === 'onboarding') {
+        state.wizardStep = step;
+      }
+
+      document.getElementById('view-auth').classList.toggle('hidden', view !== 'auth');
+      document.getElementById('view-onboarding').classList.toggle('hidden', view !== 'onboarding');
+      document.getElementById('view-jobs').classList.toggle('hidden', view !== 'jobs');
+      document.getElementById('view-applications').classList.toggle('hidden', view !== 'applications');
+
+      updateNavigationUI();
+
+      if (view === 'onboarding') {
+        renderWizard(state.wizardStep);
+      } else if (view === 'jobs') {
+        renderJobsDashboard();
+      } else if (view === 'applications') {
+        renderApplicationsView();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavigationUI() {
+      const user = getCurrentUser();
+      const isAuth = !!user;
+
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      const userMenu = document.getElementById('header-user-menu');
+
+      desktopNav.classList.toggle('hidden', !isAuth);
+      desktopNav.classList.toggle('md:flex', isAuth);
+      mobileNav.classList.toggle('hidden', !isAuth);
+      userMenu.classList.toggle('hidden', !isAuth);
+      userMenu.classList.toggle('flex', isAuth);
+
+      if (!isAuth) return;
+
+      document.getElementById('header-name').textContent = user.username;
+      document.getElementById('header-avatar').textContent = (user.username || 'U').charAt(0).toUpperCase();
+
+      const appCount = (user.applications || []).length;
+      document.getElementById('nav-app-badge').textContent = appCount;
+      document.getElementById('mob-app-badge').textContent = appCount;
+
+      // Active states
+      const tabs = [
+        { view: 'jobs', desk: 'nav-jobs', mob: 'mob-nav-jobs' },
+        { view: 'applications', desk: 'nav-applications', mob: 'mob-nav-applications' },
+        { view: 'onboarding', desk: 'nav-profile', mob: 'mob-nav-profile' }
+      ];
+
+      tabs.forEach(t => {
+        const active = state.currentView === t.view;
+        const dEl = document.getElementById(t.desk);
+        const mEl = document.getElementById(t.mob);
+
+        if (active) {
+          dEl.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-xs flex items-center gap-1.5';
+          mEl.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-center transition bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300';
+        } else {
+          dEl.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+          mEl.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-center transition text-slate-600 dark:text-slate-400';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. STAGE 1: AUTHENTICATION LOGIC
+    // =========================================================================
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-error-box');
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function switchAuthTab(tab) {
+      showAuthError('');
+      const isSignIn = tab === 'signin';
+      document.getElementById('signin-form').classList.toggle('hidden', !isSignIn);
+      document.getElementById('signup-form').classList.toggle('hidden', isSignIn);
+
+      document.getElementById('auth-tab-signin').className = isSignIn
+        ? 'py-2 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+        : 'py-2 rounded-lg text-xs font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+
+      document.getElementById('auth-tab-signup').className = !isSignIn
+        ? 'py-2 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+        : 'py-2 rounded-lg text-xs font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+    }
+
+    function handleSignUp(event) {
+      event.preventDefault();
+      showAuthError('');
+
+      const username = document.getElementById('signup-username').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+      const confirm = document.getElementById('signup-confirm').value;
+
+      if (password !== confirm) {
+        showAuthError('Passwords do not match. Please try again.');
+        return;
+      }
+
+      const users = loadUsersMap();
+      if (users[email]) {
+        showAuthError('An account with this email already exists. Please sign in.');
+        return;
+      }
+
+      users[email] = {
+        username,
+        email,
+        password,
+        profileCompleted: false,
+        education: {
+          degree: 'B.E / B.Tech',
+          field: 'Computer Science',
+          college: '',
+          gradYear: '2026'
+        },
+        targetTitles: [],
+        skills: [],
+        applications: []
+      };
+
+      saveUsersMap(users);
+      setActiveSessionEmail(email);
+      setCookie('pj_remember_email', email, 30);
+
+      showToast(`Welcome to PulseJobs, ${username}!`);
+      navigateTo('onboarding', 1);
+    }
+
+    function handleSignIn(event) {
+      event.preventDefault();
+      showAuthError('');
+
+      const email = document.getElementById('signin-email').value.trim().toLowerCase();
+      const password = document.getElementById('signin-password').value;
+      const remember = document.getElementById('signin-remember').checked;
+
+      const users = loadUsersMap();
+      const user = users[email];
+
+      if (!user || user.password !== password) {
+        showAuthError('Invalid email or password. Please check your credentials or create an account.');
+        return;
+      }
+
+      if (remember) {
+        setCookie('pj_remember_email', email, 30);
+      } else {
+        deleteCookie('pj_remember_email');
+      }
+
+      setActiveSessionEmail(email);
+      showToast(`Signed in as ${user.username}`);
+
+      if (!user.profileCompleted) {
+        navigateTo('onboarding', 1);
+      } else {
+        navigateTo('jobs');
+      }
+    }
+
+    function loginQuickTestAccount() {
+      const testEmail = 'arjun.kumar@pulsejobs.in';
+      const users = loadUsersMap();
+
+      if (!users[testEmail]) {
+        users[testEmail] = {
+          username: 'Arjun Kumar',
+          email: testEmail,
+          password: 'password123',
+          profileCompleted: true,
+          education: {
+            degree: 'B.E / B.Tech',
+            field: 'Computer Science',
+            college: 'Anna University, Chennai',
+            gradYear: '2026'
+          },
+          targetTitles: ['Java Backend Developer', 'Full Stack Developer'],
+          skills: ['Java', 'Servlets & JSP', 'Spring Boot', 'React', 'MySQL', 'REST APIs', 'Git'],
+          applications: []
+        };
+        saveUsersMap(users);
+      }
+
+      setActiveSessionEmail(testEmail);
+      setCookie('pj_remember_email', testEmail, 30);
+      showToast('Signed in as Arjun Kumar');
+      navigateTo('jobs');
+    }
+
+    function handleLogout() {
+      setActiveSessionEmail('');
+      closeJobDrawer();
+      showToast('You have been logged out.', 'info');
+      navigateTo('auth');
+    }
+
+    // =========================================================================
+    // 8. STAGE 2: 3-STEP PROFILE SETUP WIZARD
+    // =========================================================================
+    function goToWizardStep(step) {
+      state.wizardStep = step;
+      renderWizard(step);
+    }
+
+    function renderWizard(step) {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('wizard-step-label').textContent = `Step ${step} of 3`;
+      document.getElementById('wizard-progress-fill').style.width = `${(step / 3) * 100}%`;
+
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`wizard-page-${i}`).classList.toggle('hidden', i !== step);
+        const pill = document.getElementById(`step-pill-${i}`);
+        if (i === step) {
+          pill.className = 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/70 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-left transition';
+        } else if (i < step || user.profileCompleted) {
+          pill.className = 'p-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 text-left transition';
+        } else {
+          pill.className = 'p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 text-left transition';
+        }
+      }
+
+      if (step === 1) {
+        document.getElementById('prof-name').value = user.username || '';
+        document.getElementById('prof-degree').value = user.education?.degree || 'B.E / B.Tech';
+        document.getElementById('prof-field').value = user.education?.field || 'Computer Science';
+        document.getElementById('prof-college').value = user.education?.college || '';
+        document.getElementById('prof-year').value = user.education?.gradYear || '2026';
+      } else if (step === 2) {
+        renderJobTitleCards(user);
+      } else if (step === 3) {
+        renderSkillChips(user);
+      }
+    }
+
+    function validateAndNextStep1() {
+      const name = document.getElementById('prof-name').value.trim();
+      const degree = document.getElementById('prof-degree').value;
+      const field = document.getElementById('prof-field').value;
+      const college = document.getElementById('prof-college').value.trim();
+      const gradYear = document.getElementById('prof-year').value;
+
+      if (!name) {
+        showToast('Please enter your name.', 'error');
+        return;
+      }
+      if (!college) {
+        showToast('Please enter your college or university name.', 'error');
+        return;
+      }
+
+      updateCurrentUser(u => {
+        u.username = name;
+        u.education = { degree, field, college, gradYear };
+      });
+
+      updateNavigationUI();
+      goToWizardStep(2);
+    }
+
+    function renderJobTitleCards(user) {
+      const selected = user.targetTitles || [];
+      document.getElementById('titles-counter-badge').textContent = `${selected.length} / 3 selected`;
+
+      const grid = document.getElementById('job-titles-grid');
+      grid.innerHTML = JOB_TITLES_CATALOG.map(role => {
+        const isSelected = selected.includes(role.id);
+        return `
+          <button type="button" onclick="toggleJobTitle('${role.id}')"
+            class="p-4 rounded-xl border text-left transition flex items-start justify-between gap-3 ${
+              isSelected
+                ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 ring-1 ring-brand-600'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:border-brand-400'
+            }">
+            <div class="flex items-start gap-3">
+              <span class="text-lg leading-none mt-0.5">${role.icon}</span>
+              <div>
+                <div class="text-xs font-bold ${isSelected ? 'text-brand-700 dark:text-brand-300' : 'text-slate-900 dark:text-slate-100'}">${role.id}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${role.desc}</div>
+              </div>
+            </div>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] shrink-0 mt-0.5 ${
+              isSelected ? 'bg-brand-600 text-white' : 'border border-slate-300 dark:border-slate-600'
+            }">${isSelected ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleJobTitle(roleId) {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const list = [...(user.targetTitles || [])];
+      const idx = list.indexOf(roleId);
+
+      if (idx > -1) {
+        list.splice(idx, 1);
+      } else {
+        if (list.length >= 3) {
+          showToast('You can select up to 3 preferred job titles.', 'info');
+          return;
+        }
+        list.push(roleId);
+      }
+
+      const updated = updateCurrentUser(u => { u.targetTitles = list; });
+      renderJobTitleCards(updated);
+    }
+
+    function validateAndNextStep2() {
+      const user = getCurrentUser();
+      if (!user.targetTitles || user.targetTitles.length === 0) {
+        showToast('Please select at least 1 target job title.', 'error');
+        return;
+      }
+      goToWizardStep(3);
+    }
+
+    function renderSkillChips(user) {
+      const selected = user.skills || [];
+      document.getElementById('skills-counter-badge').textContent = `${selected.length} selected`;
+
+      // Collect any custom skills not in presets
+      const presetFlat = SKILL_CATEGORIES.flatMap(c => c.skills);
+      const customSkills = selected.filter(s => !presetFlat.includes(s));
+
+      const categoriesToRender = [...SKILL_CATEGORIES];
+      if (customSkills.length > 0) {
+        categoriesToRender.push({ name: 'Custom Skills', skills: customSkills });
+      }
+
+      const container = document.getElementById('skills-categories-container');
+      container.innerHTML = categoriesToRender.map(cat => `
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">${cat.name}</div>
+          <div class="flex flex-wrap gap-2">
+            ${cat.skills.map(skill => {
+              const active = selected.includes(skill);
+              const safeSkill = skill.replace(/'/g, "\\'");
+              return `
+                <button type="button" onclick="toggleSkill('${safeSkill}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+                    active
+                      ? 'bg-brand-600 border-brand-600 text-white shadow-xs'
+                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-brand-400'
+                  }">
+                  ${active ? '✓ ' : '+ '}${skill}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSkill(skill) {
+      const updated = updateCurrentUser(u => {
+        const list = u.skills || [];
+        const idx = list.indexOf(skill);
+        if (idx > -1) list.splice(idx, 1);
+        else list.push(skill);
+        u.skills = list;
+      });
+      renderSkillChips(updated);
+    }
+
+    function addCustomSkill() {
+      const input = document.getElementById('custom-skill-input');
+      const val = input.value.trim();
+      if (!val) return;
+
+      const updated = updateCurrentUser(u => {
+        if (!u.skills.some(s => s.toLowerCase() === val.toLowerCase())) {
+          u.skills.push(val);
+        }
+      });
+      input.value = '';
+      renderSkillChips(updated);
+    }
+
+    function finishOnboarding() {
+      const user = getCurrentUser();
+      if (!user.skills || user.skills.length === 0) {
+        showToast('Please select at least 1 skill to personalize your matches.', 'error');
+        return;
+      }
+
+      updateCurrentUser(u => {
+        u.profileCompleted = true;
+      });
+
+      showToast('Profile saved! Here are your top job matches.');
+      navigateTo('jobs');
+    }
+
+    // =========================================================================
+    // 9. STAGE 3: DYNAMIC MATCHING ENGINE & RECOMMENDATIONS DASHBOARD
+    // =========================================================================
+    /**
+     * Match Score (0–100%):
+     * 1) Target Job Title match: 40% weight
+     * 2) Skill overlap with required skills: 45% weight
+     * 3) Education degree/field compatibility: 15% weight
+     */
+    function calculateJobMatch(job, user) {
+      if (!user) {
+        return { score: 0, titleMatch: false, eduMatch: false, matchedSkills: [], missingSkills: job.requiredSkills };
+      }
+
+      // 1. Target Title Match (40 pts)
+      const userTitles = user.targetTitles || [];
+      const titleMatch = userTitles.includes(job.targetRole);
+      const titleScore = titleMatch ? 40 : 0;
+
+      // 2. Skill Overlap (45 pts)
+      const userSkillsLower = (user.skills || []).map(s => s.toLowerCase());
+      const matchedSkills = job.requiredSkills.filter(req => userSkillsLower.includes(req.toLowerCase()));
+      const missingSkills = job.requiredSkills.filter(req => !userSkillsLower.includes(req.toLowerCase()));
+      const skillRatio = job.requiredSkills.length > 0 ? matchedSkills.length / job.requiredSkills.length : 0;
+      const skillScore = Math.round(skillRatio * 45);
+
+      // 3. Education Compatibility (15 pts)
+      const degMatch = job.requiredDegrees.includes(user.education?.degree || '');
+      const fieldMatch = job.requiredFields.includes(user.education?.field || '');
+      let eduScore = 0;
+      if (degMatch && fieldMatch) eduScore = 15;
+      else if (degMatch || fieldMatch) eduScore = 8;
+      const eduMatch = degMatch || fieldMatch;
+
+      const total = Math.min(100, titleScore + skillScore + eduScore);
+
+      return {
+        score: total,
+        titleMatch,
+        eduMatch,
+        matchedSkills,
+        missingSkills
+      };
+    }
+
+    function getMatchBadgeClasses(score) {
+      if (score >= 75) {
+        return 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+      }
+      if (score >= 50) {
+        return 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800';
+      }
+      return 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
+    }
+
+    function onFilterChange() {
+      state.filters.search = document.getElementById('filter-search').value;
+      state.filters.workMode = document.getElementById('filter-workmode').value;
+      state.filters.threshold = Number(document.getElementById('filter-threshold').value) || 0;
+      state.filters.sort = document.getElementById('filter-sort').value;
+      renderJobsDashboard();
+    }
+
+    function resetFilters() {
+      state.filters = { search: '', workMode: 'All', threshold: 0, sort: 'match' };
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-workmode').value = 'All';
+      document.getElementById('filter-threshold').value = '0';
+      document.getElementById('filter-sort').value = 'match';
+      renderJobsDashboard();
+    }
+
+    function saveFilterDefaultsToCookie() {
+      setCookie('pj_filter_workmode', state.filters.workMode, 30);
+      setCookie('pj_filter_threshold', String(state.filters.threshold), 30);
+      setCookie('pj_filter_sort', state.filters.sort, 30);
+      showToast('Filter defaults saved for future visits.');
+    }
+
+    function renderJobsDashboard() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      // Render Greeting & Profile Summary Bar
+      document.getElementById('dashboard-greeting').textContent = `Recommended for ${user.username}`;
+      document.getElementById('summary-degree').innerHTML = `
+        <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21a12.083 12.083 0 01-6.16-10.422L12 14z" />
+        </svg>
+        <span>${user.education?.degree || ''} in ${user.education?.field || ''}</span>
+      `;
+
+      document.getElementById('summary-titles').innerHTML = (user.targetTitles || [])
+        .map(t => `<span class="px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-semibold">${t}</span>`)
+        .join('');
+
+      const topSkills = (user.skills || []).slice(0, 6);
+      const extraCount = Math.max(0, (user.skills || []).length - 6);
+      document.getElementById('summary-skills').innerHTML = topSkills
+        .map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">${s}</span>`)
+        .join('') + (extraCount > 0 ? `<span class="text-[11px] text-slate-400 font-medium">+${extraCount} more</span>` : '');
+
+      // Evaluate & Filter Jobs
+      const appliedIds = new Set((user.applications || []).map(a => a.jobId));
+      const q = state.filters.search.trim().toLowerCase();
+
+      let enriched = JOBS_DATA.map(job => ({
+        ...job,
+        match: calculateJobMatch(job, user),
+        isApplied: appliedIds.has(job.id)
+      }));
+
+      if (q) {
+        enriched = enriched.filter(j =>
+          `${j.title} ${j.company} ${j.location} ${j.requiredSkills.join(' ')}`.toLowerCase().includes(q)
+        );
+      }
+      if (state.filters.workMode !== 'All') {
+        enriched = enriched.filter(j => j.workMode === state.filters.workMode);
+      }
+      if (state.filters.threshold > 0) {
+        enriched = enriched.filter(j => j.match.score >= state.filters.threshold);
+      }
+
+      // Sorting
+      if (state.filters.sort === 'match') {
+        enriched.sort((a, b) => b.match.score - a.match.score || a.postedDaysAgo - b.postedDaysAgo);
+      } else if (state.filters.sort === 'salary') {
+        enriched.sort((a, b) => b.salaryMax - a.salaryMax);
+      } else if (state.filters.sort === 'recent') {
+        enriched.sort((a, b) => a.postedDaysAgo - b.postedDaysAgo);
+      }
+
+      document.getElementById('jobs-count-text').textContent = enriched.length;
+      const grid = document.getElementById('jobs-grid');
+
+      if (enriched.length === 0) {
+        grid.innerHTML = `
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">No jobs match your current filters</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Try clearing your search or lowering the match threshold.</p>
+            <button onclick="resetFilters()" class="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = enriched.map(job => {
+        const badgeClass = getMatchBadgeClasses(job.match.score);
+        return `
+          <article onclick="openJobDrawer('${job.id}')"
+            class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-600 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <!-- Top Row: Logo + Title + Match Score -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-11 h-11 rounded-xl ${job.accent} text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                    ${job.initials}
+                  </div>
+                  <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${job.title}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <span class="font-medium text-slate-700 dark:text-slate-300">${job.company}</span> • ${job.location}
+                    </p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${badgeClass}">
+                  ${job.match.score}% Match
+                </span>
+              </div>
+
+              <!-- Meta Pills -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">${job.workMode}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">${job.experience}</span>
+                <span class="font-semibold text-slate-900 dark:text-slate-100">${job.salaryLabel}</span>
+                <span class="text-slate-400 text-[11px] ml-auto">${job.postedDaysAgo === 1 ? '1d ago' : job.postedDaysAgo + 'd ago'}</span>
+              </div>
+
+              <!-- Match Breakdown Indicators -->
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                ${job.match.titleMatch ? `<span class="px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-semibold">✓ Target Role</span>` : ''}
+                ${job.match.eduMatch ? `<span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold">✓ Education Match</span>` : ''}
+                <span class="text-slate-500 dark:text-slate-400">${job.match.matchedSkills.length}/${job.requiredSkills.length} skills matched</span>
+              </div>
+
+              <!-- Required Skills with Highlights -->
+              <div class="flex flex-wrap gap-1.5">
+                ${job.requiredSkills.map(skill => {
+                  const matched = job.match.matchedSkills.includes(skill);
+                  return `
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                      matched
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    }">
+                      ${matched ? '✓ ' : ''}${skill}
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Footer CTA -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
+              ${job.isApplied ? `
+                <button onclick="openJobDrawer('${job.id}', event)"
+                  class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition">
+                  Applied ✓
+                </button>
+              ` : `
+                <button onclick="openJobDrawer('${job.id}', event)"
+                  class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition">
+                  View & Apply
+                </button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. STAGE 4: SLIDE-OVER JOB DRAWER & APPLICATION TRACKER
+    // =========================================================================
+    function openJobDrawer(jobId, event) {
+      if (event) event.stopPropagation();
+      const user = getCurrentUser();
+      const job = JOBS_DATA.find(j => j.id === jobId);
+      if (!user || !job) return;
+
+      state.activeDrawerJobId = jobId;
+      const match = calculateJobMatch(job, user);
+      const existingApp = (user.applications || []).find(a => a.jobId === jobId);
+
+      const badge = document.getElementById('drawer-match-badge');
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-bold ${getMatchBadgeClasses(match.score)}`;
+      badge.textContent = `${match.score}% Match`;
+
+      document.getElementById('drawer-posted-text').textContent =
+        `Posted ${job.postedDaysAgo === 1 ? 'yesterday' : job.postedDaysAgo + ' days ago'}`;
+
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = `
+        <!-- Role Header -->
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-xl ${job.accent} text-white font-bold text-base flex items-center justify-center shrink-0">
+            ${job.initials}
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white leading-snug">${job.title}</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <strong class="text-slate-800 dark:text-slate-200">${job.company}</strong> • ${job.location} • ${job.workMode}
+            </p>
+            <p class="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-1">${job.salaryLabel} • ${job.experience}</p>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">About the Role</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${job.description}</p>
+        </div>
+
+        <!-- Responsibilities -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Key Responsibilities</h3>
+          <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4">
+            ${job.responsibilities.map(r => `<li>${r}</li>`).join('')}
+          </ul>
+        </div>
+
+        <!-- Requirements & Match -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+          <div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Required Education</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              ${job.requiredDegrees.join(', ')} (${job.requiredFields.join(', ')})
+            </p>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">Required Skills</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${job.requiredSkills.map(s => {
+                const ok = match.matchedSkills.includes(s);
+                return `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                  ok
+                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                }">${ok ? '✓ ' : ''}${s}</span>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Application Section -->
+        ${existingApp ? `
+          <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300">✓ Application Submitted</span>
+              <span class="text-[11px] text-emerald-600 dark:text-emerald-400">${existingApp.appliedAt}</span>
+            </div>
+            ${existingApp.coverNote ? `<p class="text-xs text-slate-600 dark:text-slate-300 italic">"${existingApp.coverNote}"</p>` : ''}
+            <button onclick="closeJobDrawer(); navigateTo('applications');"
+              class="mt-2 w-full py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              View in My Applications
+            </button>
+          </div>
+        ` : `
+          <form onsubmit="submitApplication(event, '${job.id}')" class="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Apply for this Position</h3>
+
+            <!-- Pre-filled Profile Summary -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-xs space-y-1.5">
+              <div class="flex justify-between"><span class="text-slate-400">Name:</span><span class="font-semibold text-slate-800 dark:text-slate-200">${user.username}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Email:</span><span class="font-semibold text-slate-800 dark:text-slate-200">${user.email}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Education:</span><span class="font-semibold text-slate-800 dark:text-slate-200">${user.education?.degree} (${user.education?.field})</span></div>
+              <div class="pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                <span class="text-slate-400">Skills attached:</span>
+                <span class="text-slate-700 dark:text-slate-300"> ${(user.skills || []).join(', ')}</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="app-phone" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
+              <input id="app-phone" type="tel" required placeholder="+91 98765 43210"
+                class="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500" />
+            </div>
+
+            <div>
+              <label for="app-portfolio" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Portfolio / GitHub URL <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <input id="app-portfolio" type="url" placeholder="https://github.com/username"
+                class="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500" />
+            </div>
+
+            <div>
+              <label for="app-cover" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cover Note</label>
+              <textarea id="app-cover" rows="3" placeholder="Briefly share why you're a great fit for this role..."
+                class="w-full px-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand-500"></textarea>
+            </div>
+
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+              Submit Application
+            </button>
+          </form>
+        `}
+      `;
+
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      requestAnimationFrame(() => {
+        document.getElementById('job-drawer').classList.remove('translate-x-full');
+      });
+    }
+
+    function closeJobDrawer() {
+      document.getElementById('job-drawer').classList.add('translate-x-full');
+      setTimeout(() => {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+      }, 240);
+      state.activeDrawerJobId = null;
+    }
+
+    function submitApplication(event, jobId) {
+      event.preventDefault();
+      const user = getCurrentUser();
+      const job = JOBS_DATA.find(j => j.id === jobId);
+      if (!user || !job) return;
+
+      const phone = document.getElementById('app-phone').value.trim();
+      const portfolio = document.getElementById('app-portfolio').value.trim();
+      const coverNote = document.getElementById('app-cover').value.trim();
+      const match = calculateJobMatch(job, user);
+
+      const timestamp = new Date().toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      updateCurrentUser(u => {
+        u.applications = u.applications || [];
+        if (!u.applications.some(a => a.jobId === jobId)) {
+          u.applications.unshift({
+            jobId: job.id,
+            title: job.title,
+            company: job.company,
+            initials: job.initials,
+            accent: job.accent,
+            location: job.location,
+            workMode: job.workMode,
+            salaryLabel: job.salaryLabel,
+            matchScore: match.score,
+            phone,
+            portfolio,
+            coverNote,
+            status: 'Application Submitted',
+            appliedAt: timestamp
+          });
+        }
+      });
+
+      updateNavigationUI();
+      renderJobsDashboard();
+      closeJobDrawer();
+      showToast(`Application submitted for ${job.title} at ${job.company}!`);
+    }
+
+    function renderApplicationsView() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const apps = user.applications || [];
+      const container = document.getElementById('applications-list');
+
+      if (apps.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">No applications yet</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              Once you apply to roles from your personalized feed, you can track their status right here.
+            </p>
+            <button onclick="navigateTo('jobs')"
+              class="mt-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+              Explore Recommended Jobs
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = apps.map(app => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl ${app.accent} text-white font-bold text-sm flex items-center justify-center shrink-0">
+              ${app.initials}
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${app.title}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  ${app.status}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                <strong class="text-slate-700 dark:text-slate-300">${app.company}</strong> • ${app.location} • ${app.workMode} • ${app.salaryLabel}
+              </p>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                <span>Applied ${app.appliedAt}</span>
+                <span>•</span>
+                <span class="font-semibold text-brand-600 dark:text-brand-400">${app.matchScore}% Match at application</span>
+              </div>
+              ${app.coverNote ? `
+                <p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 mt-2 italic">
+                  "${app.coverNote}"
+                </p>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-start">
+            <button onclick="openConfirmWithdraw('${app.jobId}', '${app.title.replace(/'/g, "\\'")}')"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/70 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+              Withdraw Application
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openConfirmWithdraw(jobId, jobTitle) {
+      state.pendingWithdrawJobId = jobId;
+      document.getElementById('confirm-modal-text').textContent =
+        `Are you sure you want to withdraw your application for "${jobTitle}"? You can always apply again later.`;
+
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('confirm-withdraw-btn').onclick = () => {
+        confirmWithdrawApplication();
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.pendingWithdrawJobId = null;
+    }
+
+    function confirmWithdrawApplication() {
+      if (!state.pendingWithdrawJobId) return;
+      const targetId = state.pendingWithdrawJobId;
+
+      updateCurrentUser(u => {
+        u.applications = (u.applications || []).filter(a => a.jobId !== targetId);
+      });
+
+      closeConfirmModal();
+      updateNavigationUI();
+      renderApplicationsView();
+      showToast('Application withdrawn.', 'info');
+    }
+  </script>
+</body>
+</html>
