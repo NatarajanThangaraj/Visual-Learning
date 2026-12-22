@@ -331,6 +331,15 @@ export const courses = [
             blurb: 'A cinematic 3D walkthrough of the Luhn checksum used to validate card numbers.' },
         ],
       },
+      {
+        id: 'logic-puzzles',
+        title: 'Logic Puzzles',
+        summary: 'Observation, number sense and deduction, practised one riddle at a time.',
+        lessons: [
+          { id: 'riddle-quest', title: 'Riddle Quest', minutes: 30,
+            blurb: 'A 3D adventure across four realms: hunt for clues and solve 20 riddles of observation, maths and logic.' },
+        ],
+      },
     ],
   },
 

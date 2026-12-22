@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riddle Quest — A 3D Riddle Adventure</title>
+<meta name="claude:search" content="Riddle Quest is a browser-based 3D adventure game. Explore a moonlit forest, a sunset temple, a rainy detective room and a pirate island, talk to quirky guides, hunt for clues, open treasure chests and solve riddles to earn points and unlock new levels. Third-person exploration game with a leaderboard, similar to a mini puzzle adventure.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1626">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D game world"></canvas>
+<div id="labels"></div>
+<div id="vignette"></div>
+<div id="flash"></div>
+<div id="curtain"></div>
+<div id="titlecard"></div>
+
+<!-- In-game HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-tl">
+    <div class="badge">
+      <div class="badge-num" id="hud-level">1</div>
+      <div class="badge-text"><b id="hud-name">Mystery Forest</b><small id="hud-sub">Riddle 1 of 5</small></div>
+    </div>
+    <div class="pips" id="hud-pips"></div>
+  </div>
+  <div class="hud-tc"><div class="objective" id="hud-objective"></div></div>
+  <div class="hud-tr">
+    <div class="score-pill" title="Score"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><span id="hud-score">0</span></div>
+    <div class="timer hidden" id="hud-timer">
+      <svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="19" class="t-bg"/><circle cx="22" cy="22" r="19" class="t-fg" id="hud-ring"/></svg>
+      <span id="hud-time">60</span>
+    </div>
+    <div class="gems" title="Hidden star shards"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2l6 8-6 12L6 10z"/></svg><span id="hud-gems">0/4</span></div>
+    <button class="icon-btn" id="btn-music" title="Music (M)" aria-label="Toggle music"></button>
+    <button class="icon-btn" id="btn-sfx" title="Sound effects" aria-label="Toggle sound effects"></button>
+    <button class="icon-btn" id="btn-pause" title="Menu (Esc)" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M5 7h14v2H5zm0 4h14v2H5zm0 4h14v2H5z"/></svg></button>
+  </div>
+</div>
+
+<button id="chip" class="chip hidden"></button>
+<button id="prompt" class="prompt hidden"><kbd>E</kbd><span id="prompt-text">Talk</span></button>
+<div id="joystick" class="hidden"><div id="stick"></div></div>
+<div id="dialog" class="dialog hidden"></div>
+<div id="toasts"></div>
+<div id="floaters"></div>
+<div id="hint-keys" class="keys hidden"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</span><span>drag · look</span><span>scroll · zoom</span><span><kbd>E</kbd> interact</span></div>
+
+<!-- Start screen -->
+<section id="start" class="screen">
+  <div class="start-card">
+    <div class="logo-rune">✦</div>
+    <h1>Riddle<br><em>Quest</em></h1>
+    <p class="tag">Four realms. Twenty riddles. One legendary treasure.</p>
+    <label class="name-field"><span>Adventurer name</span><input id="name-input" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Your name"></label>
+    <div class="menu-buttons">
+      <button class="btn primary" id="btn-play">Play</button>
+      <button class="btn" id="btn-resume">Resume</button>
+      <button class="btn ghost" id="btn-board">Leaderboard</button>
+    </div>
+    <div class="start-foot">
+      <button class="icon-btn" id="s-music" aria-label="Toggle music"></button>
+      <button class="icon-btn" id="s-sfx" aria-label="Toggle sound effects"></button>
+      <span class="ctl-help">WASD / arrows move · drag to look · scroll to zoom · E to interact · tap on mobile</span>
+    </div>
+  </div>
+</section>
+
+<!-- Pause -->
+<section id="pause" class="screen hidden">
+  <div class="panel small">
+    <h2>Paused</h2>
+    <div class="menu-buttons v">
+      <button class="btn primary" data-act="resume">Continue</button>
+      <button class="btn" data-act="levels">Choose level</button>
+      <button class="btn" data-act="board">Leaderboard</button>
+      <button class="btn" data-act="restart">Restart level</button>
+      <button class="btn ghost" data-act="menu">Main menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- Level select -->
+<section id="levels" class="screen hidden">
+  <div class="panel wide">
+    <h2>Choose your realm</h2>
+    <div class="level-grid" id="level-grid"></div>
+    <button class="btn ghost" data-close>Back</button>
+  </div>
+</section>
+
+<!-- Leaderboard -->
+<section id="board" class="screen hidden">
+  <div class="panel">
+    <h2>Hall of Fame</h2>
+    <ol class="board" id="board-list"></ol>
+    <p class="fine">Scores are saved on this device.</p>
+    <button class="btn ghost" data-close>Close</button>
+  </div>
+</section>
+
+<!-- Level complete -->
+<section id="complete" class="screen hidden clear">
+  <div class="panel complete-card">
+    <div class="stars" id="c-stars"></div>
+    <h2 id="c-title">Level Complete!</h2>
+    <p class="c-sub" id="c-sub"></p>
+    <dl class="breakdown" id="c-rows"></dl>
+    <div class="menu-buttons" id="c-buttons"></div>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
