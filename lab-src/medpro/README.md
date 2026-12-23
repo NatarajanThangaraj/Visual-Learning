@@ -25,5 +25,10 @@ What the wrapper changes:
    - `components/App.tsx` (`OutsideIntro`) and `components/ui/ApiInspector.tsx` (header): the
      highlighted "Open the live MedPro ↗" and "Live server version ↗" links to `LIVE_URL`.
    - `app/globals.css`: the `.live-link` and `.live-dot` rules at the end.
+   - Replace `components/three/Pharmacist.tsx` with `character/Pharmacist.tsx` from here, and copy
+     `character/meena/shapes.ts` to `components/three/meena/shapes.ts`. This is the lifelike Meena:
+     a sculpted head, eyes with irises and lids that blink and glance about, glasses, jhumkas, a bun
+     with jasmine, an open lab coat over a kurta, jointed hands, and arms driven by two-bone IK so
+     her hands rest on the counter, point at racks, wave, and go to her chin while she thinks.
 3. Run `npm install` and `npx vite build`, then replace the lab folder with `dist/`, keeping `thumb.png`.
 4. Capture the thumbnail again with `node .claude/skills/capture-lesson-thumbnail/shoot.mjs java/medpro` and run `npm run deploy:build` in `client-src/`.
