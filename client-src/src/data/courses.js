@@ -221,7 +221,7 @@ export const courses = [
           { id: 'medpro', title: 'MedPro Pharmacy', minutes: 35,
             blurb: 'Walk into a 3D neighbourhood pharmacy, ask for a medicine and watch it come off the shelf. Every search, stock check and order is a REST API call: open the API Inspector to see the request, the input checks and the exact SQL it ran.' },
           { id: 'cinema-pettai', title: 'Cinema Pettai', minutes: 30,
-            blurb: 'Lead four friends through a 3D sunset city to its cinemas, book seats together and watch the film. Then open the API playground: search showtimes and book tickets as REST calls, and read the validation, the parameterised SQL and the indexes behind each one.' },
+            blurb: 'Lead four friends through a 3D sunset city, on foot or by car, auto or bike, to its cinemas, book seats together and watch the film. Then open the API playground: search showtimes and book tickets as REST calls, and read the validation, the parameterised SQL and the indexes behind each one.' },
         ],
       },
       {
