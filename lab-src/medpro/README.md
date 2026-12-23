@@ -1,0 +1,26 @@
+# MedPro: static build wrapper
+
+`client-src/public/labs/dbms/medpro/` is a build output, not hand-written. It comes from the
+MedPro Live source (a Next.js app that normally runs on Catalyst AppSail) built with Vite, so it
+runs on Slate as plain files.
+
+What the wrapper changes:
+
+- `static/main.tsx` answers every `fetch("/api/v1/...")` in the page by calling the app's own
+  router (`lib/server/api.ts`). The database (`lib/server/db.ts`) runs on sql.js, SQLite compiled
+  to WebAssembly, through `static/sqlite.ts`, which stands in for `node:sqlite`. The API Inspector
+  still shows each request, its checks and its SQL. Data resets when the page reloads.
+- Claude is not available (no server can hold an API key). `static/anthropic.ts` makes Meena use
+  the app's built-in matcher, and photo reading answers "use the sample prescription".
+- `next/dynamic` and `server-only` are swapped for small shims (see `vite.config.ts`).
+
+## Rebuild after MedPro changes
+
+1. Copy MedPro's `components/`, `lib/`, `data/`, `store/`, `app/globals.css` (into `app/`) and
+   `public/samples/` (into `public/`) next to this README, into a scratch folder with these files.
+2. Apply the three text edits:
+   - `components/ui/ScanSheet.tsx`: `"/samples/sample-prescription.svg"` becomes `"samples/sample-prescription.svg"`.
+   - `components/ui/ApiInspector.tsx`: "Real REST calls · SQLite on the server" becomes "REST calls · SQLite running in your browser".
+   - `lib/server/assistant.ts`: the no-key note becomes "This copy runs without Claude."
+3. Run `npm install` and `npx vite build`, then replace the lab folder with `dist/`, keeping `thumb.png`.
+4. Capture the thumbnail again with `node .claude/skills/capture-lesson-thumbnail/shoot.mjs dbms/medpro` and run `npm run deploy:build` in `client-src/`.

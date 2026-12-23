@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="600" height="110" fill="#E8F1F8"/>
+  <text x="40" y="52" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#1F3A5F">Demo Clinic</text>
+  <text x="40" y="82" font-family="Arial, sans-serif" font-size="15" fill="#4A6380">General Physician · Sample prescription for testing</text>
+  <text x="430" y="52" font-family="Arial, sans-serif" font-size="15" fill="#4A6380">Date: 16/11/2026</text>
+  <line x1="40" y1="140" x2="560" y2="140" stroke="#C9D3DD" stroke-width="2"/>
+  <text x="40" y="200" font-family="Georgia, serif" font-size="44" font-style="italic" fill="#1F3A5F">℞</text>
+  <g font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="26" fill="#203047">
+    <text x="90" y="250">1. Tab Dolo 650</text>
+    <text x="380" y="250" font-size="22">1-0-1 × 3d</text>
+    <text x="90" y="320">2. Cap Pan-D</text>
+    <text x="380" y="320" font-size="22">1-0-0 BF × 5d</text>
+    <text x="90" y="390">3. Tab Azithral 500</text>
+    <text x="380" y="390" font-size="22">0-0-1 × 3d</text>
+    <text x="90" y="460">4. Syp Ascoril LS</text>
+    <text x="380" y="460" font-size="22">5 ml TDS</text>
+    <text x="90" y="530">5. Tab Cetzine</text>
+    <text x="380" y="530" font-size="22">HS × 5d</text>
+  </g>
+  <path d="M380 680 q20 -30 40 0 t40 0 t40 -10" stroke="#203047" stroke-width="2" fill="none"/>
+  <text x="380" y="720" font-family="Arial, sans-serif" font-size="14" fill="#4A6380">Signature</text>
+</svg>
