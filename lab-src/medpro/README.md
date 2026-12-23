@@ -30,5 +30,9 @@ What the wrapper changes:
      a sculpted head, eyes with irises and lids that blink and glance about, glasses, jhumkas, a bun
      with jasmine, an open lab coat over a kurta, jointed hands, and arms driven by two-bone IK so
      her hands rest on the counter, point at racks, wave, and go to her chin while she thinks.
+   - Replace `lib/speech.ts` with `character/lib/speech.ts`. Meena only ever speaks with a female
+     voice: known female voices by name, Indian English first (Veena, Isha, Neerja, Heera), then
+     Samantha, Google UK English Female and the like; male and novelty voices (Rishi, Ravi, Daniel,
+     Eddy…) are never used. With no usable voice she stays silent and her mouth moves with the text.
 3. Run `npm install` and `npx vite build`, then replace the lab folder with `dist/`, keeping `thumb.png`.
 4. Capture the thumbnail again with `node .claude/skills/capture-lesson-thumbnail/shoot.mjs java/medpro` and run `npm run deploy:build` in `client-src/`.
