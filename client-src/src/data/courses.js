@@ -402,6 +402,8 @@ export const courses = [
             blurb: 'Follow one family\'s dinner order through a 3D restaurant, from the door to the plate, and watch every phone tap, kitchen screen and chef write to the live database. Then design the tables yourself and read insights and predictions from the records.' },
           { id: 'medpro', title: 'MedPro Pharmacy', minutes: 35,
             blurb: 'Walk into a 3D neighbourhood pharmacy, ask for a medicine and watch it come off the shelf. Every search, stock check and order is a REST API call: open the API Inspector to see the request, the input checks and the exact SQL it ran.' },
+          { id: 'neon-coast', title: 'Neon Coast: Movie Night', minutes: 30,
+            blurb: 'Lead four friends through a 3D sunset city to its cinemas, book seats together and watch the film. Then open the API playground: search showtimes and book tickets as REST calls, and read the validation, the parameterised SQL and the indexes behind each one.' },
         ],
       },
     ],

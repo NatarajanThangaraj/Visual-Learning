@@ -18,9 +18,12 @@ What the wrapper changes:
 
 1. Copy MedPro's `components/`, `lib/`, `data/`, `store/`, `app/globals.css` (into `app/`) and
    `public/samples/` (into `public/`) next to this README, into a scratch folder with these files.
-2. Apply the three text edits:
+2. Copy `static/live.ts` from here, then apply these edits:
    - `components/ui/ScanSheet.tsx`: `"/samples/sample-prescription.svg"` becomes `"samples/sample-prescription.svg"`.
    - `components/ui/ApiInspector.tsx`: "Real REST calls · SQLite on the server" becomes "REST calls · SQLite running in your browser".
    - `lib/server/assistant.ts`: the no-key note becomes "This copy runs without Claude."
+   - `components/App.tsx` (`OutsideIntro`) and `components/ui/ApiInspector.tsx` (header): the
+     highlighted "Open the live MedPro ↗" and "Live server version ↗" links to `LIVE_URL`.
+   - `app/globals.css`: the `.live-link` and `.live-dot` rules at the end.
 3. Run `npm install` and `npx vite build`, then replace the lab folder with `dist/`, keeping `thumb.png`.
 4. Capture the thumbnail again with `node .claude/skills/capture-lesson-thumbnail/shoot.mjs dbms/medpro` and run `npm run deploy:build` in `client-src/`.
