@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
-  // Relative URLs: the lab is served from /labs/dbms/medpro/ and loaded into a srcdoc frame with a <base>.
+  // Relative URLs: the lab is served from /labs/java/medpro/ and loaded into a srcdoc frame with a <base>.
   base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {

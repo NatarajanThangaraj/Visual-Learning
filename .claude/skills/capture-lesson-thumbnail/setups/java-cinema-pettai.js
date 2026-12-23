@@ -1,4 +1,4 @@
-// Neon Coast: wait for the city to finish building (the Start button switches from
+// Cinema Pettai: wait for the city to finish building (the Start button switches from
 // "Loading…" to "Start the night"), then let the title camera settle over the street.
 (async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms));

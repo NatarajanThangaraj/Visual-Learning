@@ -1,6 +1,6 @@
 # MedPro: static build wrapper
 
-`client-src/public/labs/dbms/medpro/` is a build output, not hand-written. It comes from the
+`client-src/public/labs/java/medpro/` is a build output, not hand-written. It comes from the
 MedPro Live source (a Next.js app that normally runs on Catalyst AppSail) built with Vite, so it
 runs on Slate as plain files.
 
@@ -26,4 +26,4 @@ What the wrapper changes:
      highlighted "Open the live MedPro ↗" and "Live server version ↗" links to `LIVE_URL`.
    - `app/globals.css`: the `.live-link` and `.live-dot` rules at the end.
 3. Run `npm install` and `npx vite build`, then replace the lab folder with `dist/`, keeping `thumb.png`.
-4. Capture the thumbnail again with `node .claude/skills/capture-lesson-thumbnail/shoot.mjs dbms/medpro` and run `npm run deploy:build` in `client-src/`.
+4. Capture the thumbnail again with `node .claude/skills/capture-lesson-thumbnail/shoot.mjs java/medpro` and run `npm run deploy:build` in `client-src/`.

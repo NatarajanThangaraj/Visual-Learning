@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Neon Coast: Movie Night</title>
+<title>Cinema Pettai: Movie Night</title>
 <meta name="claude:search" content="A live 3D open-world city game in the browser where you lead a squad of four friends through sunset streets to cinemas. Walk or run the group together past palm trees, traffic and neon buildings, browse the Tamil films each theatre is showing, with Tamil titles and bilingual scene captions, pick seats for all four and book tickets, then watch the film. Third-person crime-city sandbox style with a minimap, GPS route, cash pickups and a phone menu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -165,13 +165,13 @@ body.touch #bRun.on{background:var(--pink);box-shadow:0 0 20px var(--pink)}
 </style>
 </head>
 <body>
-<div id="load">Building Neon Coast…</div>
+<div id="load">Building Cinema Pettai…</div>
 <canvas id="c" aria-label="3D city view"></canvas>
 
 <section id="title" aria-label="Start screen">
  <div class="in">
   <p class="kick">Movie night in an open-world city</p>
-  <h1 class="big">Neon Coast</h1>
+  <h1 class="big">Cinema Pettai</h1>
   <p>Four friends, one sunset city, four cinemas a few blocks apart. Lead the squad through the streets, see which Tamil films are showing, grab four seats together and watch the film.</p>
   <div class="crew" id="crew"></div>
   <ul class="ctl">
@@ -538,7 +538,7 @@ function routePts(){
  pts.push([bx,bz],[T.roadPt.x,T.roadPt.z],[T.entry.x,T.entry.z]);
  return pts.filter((q,i)=>i===0||Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1])>.5)}
 function areaName(p){
- if(p.x>HALF+R/2)return'Neon Coast Beach';
+ if(p.x>HALF+R/2)return'Pettai Beach';
  const th=THEATRES.find(T=>Math.hypot(p.x-T.entry.x,p.z-T.entry.z)<14);if(th)return th.name;
  if(Math.abs(p.x-bc(PARK[0]))<B/2&&Math.abs(p.z-bc(PARK[1]))<B/2)return'Fountain Park';
  const ka=clamp(Math.round((p.x+HALF)/C),0,N),ks=clamp(Math.round((p.z+HALF)/C),0,N),da=Math.abs(p.x-road(ka)),ds=Math.abs(p.z-road(ks));

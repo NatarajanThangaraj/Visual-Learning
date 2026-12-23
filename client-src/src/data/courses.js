@@ -218,6 +218,10 @@ export const courses = [
         lessons: [
           { id: 'pulsejob', title: 'PulseJobs', minutes: 30,
             blurb: 'A job portal end to end: create an account, set up a three-step profile of education, target roles and skills, then get jobs ranked by match score, apply through a slide-over form and track or withdraw your applications — with your theme and filter defaults remembered in cookies.' },
+          { id: 'medpro', title: 'MedPro Pharmacy', minutes: 35,
+            blurb: 'Walk into a 3D neighbourhood pharmacy, ask for a medicine and watch it come off the shelf. Every search, stock check and order is a REST API call: open the API Inspector to see the request, the input checks and the exact SQL it ran.' },
+          { id: 'cinema-pettai', title: 'Cinema Pettai', minutes: 30,
+            blurb: 'Lead four friends through a 3D sunset city to its cinemas, book seats together and watch the film. Then open the API playground: search showtimes and book tickets as REST calls, and read the validation, the parameterised SQL and the indexes behind each one.' },
         ],
       },
       {
@@ -400,10 +404,6 @@ export const courses = [
             blurb: 'A neighbourhood supermarket running on five tables. Shop and check out as a customer, then sign in as staff to restock products and read revenue reports built from the same orders. Open Behind the counter to watch the SQL each click runs and the rows it changes.' },
           { id: 'kaveri-kitchen', title: 'Kaveri Kitchen', minutes: 40,
             blurb: 'Follow one family\'s dinner order through a 3D restaurant, from the door to the plate, and watch every phone tap, kitchen screen and chef write to the live database. Then design the tables yourself and read insights and predictions from the records.' },
-          { id: 'medpro', title: 'MedPro Pharmacy', minutes: 35,
-            blurb: 'Walk into a 3D neighbourhood pharmacy, ask for a medicine and watch it come off the shelf. Every search, stock check and order is a REST API call: open the API Inspector to see the request, the input checks and the exact SQL it ran.' },
-          { id: 'neon-coast', title: 'Neon Coast: Movie Night', minutes: 30,
-            blurb: 'Lead four friends through a 3D sunset city to its cinemas, book seats together and watch the film. Then open the API playground: search showtimes and book tickets as REST calls, and read the validation, the parameterised SQL and the indexes behind each one.' },
         ],
       },
     ],
